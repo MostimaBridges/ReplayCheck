@@ -182,12 +182,34 @@ def envelope(body):
     return canonical(dict(body=body, checks=checks, root=digest(canonical(checks))))
 
 
-def read(path):
-    p = Path(path)
-    require(0 < p.stat().st_size <= LIMIT, "invalid file size")
+def unique_json_object(items):
+    """Reject ambiguous objects rather than silently accepting the last key."""
+    obj = dict(items)
+    require(len(obj) == len(items), "duplicate JSON key")
+    return obj
+
+
+def read_json(path):
+    """Read at most LIMIT + 1 bytes even if the file changes after opening."""
+    with Path(path).open("rb") as f:
+        blob = f.read(LIMIT + 1)
+    require(0 < len(blob) <= LIMIT, "invalid checkpoint length")
     try:
-        v = json.loads(p.read_bytes())
+        value = json.loads(blob, object_pairs_hook=unique_json_object)
+        require(type(value) is dict, "expected checkpoint object")
+        return value
+    except CheckpointError:
+        raise
+    except (ValueError, UnicodeError, RecursionError) as err:
+        raise CheckpointError("invalid checkpoint JSON") from err
+
+
+def read(path):
+    try:
+        v = read_json(path)
+        require(set(v) == {"body", "checks", "root"}, "invalid checkpoint envelope")
         b = v["body"]
+        require(type(b) is dict and type(v["checks"]) is dict, "invalid sections")
         required = {
             "schema",
             "runtime",

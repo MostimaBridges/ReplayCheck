@@ -7,7 +7,8 @@ import json
 import gymnasium as gym
 import numpy as np
 from replaycheck import Recorder, restore, inspect_checkpoint, CheckpointError
-from replaycheck.core import TASKS
+from replaycheck.core import TASKS, read_json
+from unittest.mock import patch
 
 SPEC = {"w": ("float64", (2,))}
 
@@ -148,6 +149,30 @@ class Public(unittest.TestCase):
         self.path.write_bytes(b[:100])
         with self.assertRaises(CheckpointError):
             inspect_checkpoint(self.path)
+
+    def test_reject_ambiguous_single_episode_json(self):
+        self.fixture()
+        original = self.path.read_bytes()
+        extra = json.loads(original)
+        extra["unknown"] = True
+        for blob in [
+            b'{"body":null,' + original[1:],
+            json.dumps(extra).encode(),
+            b"[]",
+            b"[" * 1200 + b"]" * 1200,
+            b"\xff",
+        ]:
+            self.path.write_bytes(blob)
+            with self.subTest(blob=blob[:60]), self.assertRaises(CheckpointError):
+                inspect_checkpoint(self.path)
+        self.path.write_bytes(original)
+        self.assertEqual(inspect_checkpoint(self.path)["steps"], 2)
+
+    def test_read_limit(self):
+        self.path.write_bytes(b'{"x":123456789}')
+        with patch("replaycheck.core.LIMIT", 8):
+            with self.assertRaisesRegex(CheckpointError, "length"):
+                read_json(self.path)
 
     def test_installed_cli(self):
         self.fixture()

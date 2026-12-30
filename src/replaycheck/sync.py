@@ -1,7 +1,5 @@
 """Checked Gymnasium SyncVectorEnv restart for a narrow set of pinned tasks."""
 
-import json
-from pathlib import Path
 from contextlib import contextmanager
 import gymnasium as gym
 import mujoco as mj
@@ -15,6 +13,7 @@ from .core import (
     digest,
     pack,
     persist,
+    read_json,
     require,
     runtime,
     signature,
@@ -141,17 +140,8 @@ def seal(header, lanes):
     )
 
 
-def unique(items):
-    d = dict(items)
-    require(len(d) == len(items), "duplicate JSON key")
-    return d
-
-
 def parse(path):
-    with Path(path).open("rb") as f:
-        blob = f.read(LIMIT + 1)
-    require(0 < len(blob) <= LIMIT, "invalid checkpoint length")
-    x = json.loads(blob, object_pairs_hook=unique)
+    x = read_json(path)
     require(set(x) == {"header", "lanes", "hashes", "root"}, "bad envelope")
     h = x["header"]
     require(
