@@ -7,7 +7,7 @@ import json
 import gymnasium as gym
 import numpy as np
 from replaycheck import Recorder, restore, inspect_checkpoint, CheckpointError
-from replaycheck.core import TASKS, read_json
+from replaycheck.core import TASKS, read_json, pack, unpack
 from unittest.mock import patch
 
 SPEC = {"w": ("float64", (2,))}
@@ -173,6 +173,32 @@ class Public(unittest.TestCase):
         with patch("replaycheck.core.LIMIT", 8):
             with self.assertRaisesRegex(CheckpointError, "length"):
                 read_json(self.path)
+
+    def test_array_roundtrip_and_malformed_metadata(self):
+        for x in [np.array(3, dtype="i8"), np.empty((2, 0)), np.arange(6, dtype="f4").reshape(2, 3)]:
+            np.testing.assert_array_equal(unpack(pack(x)), x)
+        good = pack(np.ones(2))
+        invalid = [
+            dict(good, shape=[-1]),
+            dict(good, shape=[True, 2]),
+            dict(good, shape=[2**50]),
+            dict(good, shape=[65536, 65536]),
+            dict(good, dtype="O"),
+            dict(good, dtype="float64"),
+            dict(good, data="A"),
+            dict(good, data=good["data"] + "AAAA"),
+            dict(good, data="!" * len(good["data"])),
+            dict(good, unexpected=True),
+            [],
+        ]
+        for bad in invalid:
+            with self.subTest(bad=bad), self.assertRaises(CheckpointError):
+                unpack(bad)
+        damaged = pack(np.ones(1))
+        import base64
+        damaged["data"] = base64.b64encode(np.array([np.nan], dtype="f8").tobytes()).decode()
+        with self.assertRaises(CheckpointError):
+            unpack(damaged)
 
     def test_installed_cli(self):
         self.fixture()

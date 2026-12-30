@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import math
 import os
 import platform
 import sys
@@ -55,15 +56,31 @@ def pack(a):
 
 
 def unpack(d):
-    t = np.dtype(d["dtype"])
-    require(t.kind in "biuf", "unsupported dtype")
-    a = (
-        np.frombuffer(base64.b64decode(d["data"], validate=True), dtype=t)
-        .reshape(d["shape"])
-        .copy()
-    )
-    require(pack(a) == d, "noncanonical array")
-    return a
+    """Decode a canonical numeric array without trusting its declared shape."""
+    try:
+        require(type(d) is dict and set(d) == {"dtype", "shape", "data"},
+                "invalid array metadata")
+        require(type(d["dtype"]) is str, "invalid dtype")
+        t = np.dtype(d["dtype"])
+        require(t.kind in "biuf" and t.str == d["dtype"], "unsupported dtype")
+        dims = d["shape"]
+        require(type(dims) is list and len(dims) <= 64
+                and all(type(n) is int and 0 <= n <= LIMIT for n in dims),
+                "invalid array dimensions")
+        size = math.prod(dims) * t.itemsize
+        require(size <= LIMIT, "array exceeds size limit")
+        data = d["data"]
+        require(type(data) is str and len(data) == 4 * ((size + 2) // 3),
+                "encoded array size mismatch")
+        raw = base64.b64decode(data, validate=True)
+        require(len(raw) == size, "array byte count mismatch")
+        a = np.frombuffer(raw, dtype=t).reshape(dims).copy()
+        require(pack(a) == d, "noncanonical array")
+        return a
+    except CheckpointError:
+        raise
+    except (ValueError, TypeError, OverflowError) as err:
+        raise CheckpointError("invalid numeric array") from err
 
 
 def signature(a):
