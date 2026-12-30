@@ -6,21 +6,28 @@ from .core import inspect_checkpoint
 
 def main():
     p = argparse.ArgumentParser(
-        description="Use --sync for batch replay validation. Without it, inspect V3 single-episode metadata."
+        description="Inspect checkpoint metadata or verify a native V4 batch replay."
     )
     p.add_argument("checkpoint")
-    p.add_argument(
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
         "--sync",
         action="store_true",
         help="Reconstruct and check native NEXT_STEP lanes (no trainer schema check)",
     )
+    mode.add_argument(
+        "--inspect-sync",
+        action="store_true",
+        help="Check V4 metadata and checksums without simulation (reports runtime mismatch)",
+    )
     a = p.parse_args()
-    from .sync import verify_sync
+    from .sync import inspect_sync_checkpoint, verify_sync
+    operation = verify_sync if a.sync else inspect_sync_checkpoint if a.inspect_sync else inspect_checkpoint
 
     try:
         print(
             json.dumps(
-                (verify_sync if a.sync else inspect_checkpoint)(a.checkpoint), indent=2
+                operation(a.checkpoint), indent=2
             )
         )
     except (ValueError, OSError, KeyError, TypeError) as err:

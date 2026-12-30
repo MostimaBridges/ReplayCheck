@@ -55,6 +55,10 @@ def integer(x, lo=0, hi=2**63 - 1):
 
 def check(task, limits, interval):
     require((gym.__version__, mj.__version__) in PAIRS, "unsupported library pair")
+    check_layout(task, limits, interval)
+
+
+def check_layout(task, limits, interval):
     require(task in TASKS, "unsupported task")
     require(
         type(limits) is list
@@ -140,15 +144,18 @@ def seal(header, lanes):
     )
 
 
-def parse(path):
+def parse(path, *, check_runtime=True):
     x = read_json(path)
     require(set(x) == {"header", "lanes", "hashes", "root"}, "bad envelope")
     h = x["header"]
     require(
         h["schema"] == SCHEMA and h["mode"] == "NEXT_STEP", "unsupported mode/schema"
     )
-    require(h["runtime"] == runtime(), "runtime mismatch")
-    check(h["task"], h["limits"], h["interval"])
+    if check_runtime:
+        require(h["runtime"] == runtime(), "runtime mismatch")
+        check(h["task"], h["limits"], h["interval"])
+    else:
+        check_layout(h["task"], h["limits"], h["interval"])
     require(
         integer(h["ticks"])
         and type(h["policy"]) is str
@@ -529,3 +536,34 @@ def verify_sync(path):
             policy=s.policy,
             lanes=s.diagnostics,
         )
+
+
+
+def inspect_sync_checkpoint(path):
+    """Inspect V4 metadata/checksums without constructing or replaying lanes.
+
+    A runtime mismatch is reported rather than rejected here. This is not
+    evidence of a successful physics replay or compatible trainer state.
+    """
+    try:
+        h, lanes = parse(path, check_runtime=False)
+        require(type(h["runtime"]) is dict and type(h["trainer"]) is dict,
+                "invalid metadata")
+        return dict(
+            schema=h["schema"],
+            mode=h["mode"],
+            runtime=h["runtime"],
+            runtime_match=h["runtime"] == runtime(),
+            task=h["task"],
+            ticks=h["ticks"],
+            interval=h["interval"],
+            policy=h["policy"],
+            limits=h["limits"],
+            lane_count=len(lanes),
+            trainer_keys=sorted(h["trainer"]),
+            validation="checksums_only",
+        )
+    except (CheckpointError, OSError):
+        raise
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError, AttributeError) as exc:
+        raise CheckpointError("invalid sync metadata") from exc

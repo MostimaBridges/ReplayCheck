@@ -7,8 +7,8 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 import gymnasium as gym
-from replaycheck import CheckpointError, SyncSession, verify_sync
-from replaycheck.sync import TASKS
+from replaycheck import CheckpointError, SyncSession, verify_sync, inspect_sync_checkpoint
+from replaycheck.sync import TASKS, seal
 
 
 class SyncTests(unittest.TestCase):
@@ -163,6 +163,32 @@ class SyncTests(unittest.TestCase):
             subprocess.run([exe, "--sync", self.path], capture_output=True).returncode,
             2,
         )
+
+    def test_metadata_inspection_without_replay(self):
+        w = self.make()
+        self.save(w)
+        with patch.object(SyncSession, "_load", side_effect=AssertionError("replay called")):
+            details = inspect_sync_checkpoint(self.path)
+        self.assertEqual(details["validation"], "checksums_only")
+        self.assertTrue(details["runtime_match"])
+        self.assertEqual(details["limits"], [3, 9])
+        self.assertEqual(details["trainer_keys"], ["k"])
+        x = json.loads(self.path.read_bytes())
+        x["header"]["runtime"]["python"] = "different"
+        self.path.write_bytes(seal(x["header"], x["lanes"]))
+        self.assertFalse(inspect_sync_checkpoint(self.path)["runtime_match"])
+        with self.assertRaisesRegex(CheckpointError, "runtime mismatch"):
+            verify_sync(self.path)
+        exe = Path(sys.executable).with_name("replaycheck")
+        r = subprocess.run([exe, "--inspect-sync", self.path], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(json.loads(r.stdout)["runtime_match"])
+        # Checksum corruption cannot be accepted even in metadata-only mode.
+        x = json.loads(self.path.read_bytes())
+        x["lanes"][0]["seed"] += 1
+        self.path.write_text(json.dumps(x))
+        with self.assertRaisesRegex(CheckpointError, "checksum"):
+            inspect_sync_checkpoint(self.path)
 
     def test_require_schema(self):
         w = self.make()
