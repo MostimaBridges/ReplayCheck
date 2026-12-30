@@ -1,0 +1,48 @@
+{
+  "pids": {
+    "oracle": 40,
+    "alternate": 42,
+    "resume": 46,
+    "branch": 48
+  },
+  "ticks": 120,
+  "exact_native": true,
+  "isolated_branch": true,
+  "fields": [
+    "action",
+    "x",
+    "theta",
+    "dx",
+    "dtheta",
+    "reward",
+    "terminated",
+    "truncated",
+    "reset_only",
+    "accumulated_return",
+    "episode_count"
+  ],
+  "terminal": [
+    0,
+    0,
+    30,
+    0
+  ],
+  "truncated": [
+    20,
+    4,
+    0,
+    3
+  ],
+  "resets": [
+    20,
+    4,
+    30,
+    3
+  ],
+  "fork_terminal": [
+    0,
+    0,
+    30,
+    30
+  ]
+}

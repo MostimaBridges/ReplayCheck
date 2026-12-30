@@ -1,0 +1,37 @@
+{
+  "pid": 32,
+  "lanes": [
+    {
+      "index": 0,
+      "episode": 4,
+      "elapsed": 5,
+      "anchor": 0,
+      "suffix": 5,
+      "pending": true
+    },
+    {
+      "index": 1,
+      "episode": 1,
+      "elapsed": 0,
+      "anchor": 0,
+      "suffix": 0,
+      "pending": false
+    },
+    {
+      "index": 2,
+      "episode": 7,
+      "elapsed": 1,
+      "anchor": 0,
+      "suffix": 1,
+      "pending": false
+    },
+    {
+      "index": 3,
+      "episode": 0,
+      "elapsed": 29,
+      "anchor": 24,
+      "suffix": 5,
+      "pending": false
+    }
+  ]
+}

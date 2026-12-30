@@ -1,0 +1,10 @@
+Processing ./dist/replaycheck_local-4.0.0-py3-none-any.whl
+Installing collected packages: replaycheck-local
+  Attempting uninstall: replaycheck-local
+    Found existing installation: replaycheck-local 4.0.0
+    Uninstalling replaycheck-local-4.0.0:
+      Successfully uninstalled replaycheck-local-4.0.0
+Successfully installed replaycheck-local-4.0.0
+No broken requirements found.
+[{'index': 0, 'episode': 0, 'elapsed': 3, 'anchor': 2, 'suffix': 1, 'pending': True}, {'index': 1, 'episode': 0, 'elapsed': 3, 'anchor': 2, 'suffix': 1, 'pending': False}]
+lane 0 reset, lane 1 advanced, all outputs matched

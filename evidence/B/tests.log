@@ -1,0 +1,81 @@
+test_bad_action (test_public.Public.test_bad_action) ... ok
+test_bad_rng (test_public.Public.test_bad_rng) ... ok
+test_clock_and_double_restart (test_public.Public.test_clock_and_double_restart) ... ok
+test_dtype (test_public.Public.test_dtype) ... ok
+test_every_supported_task (test_public.Public.test_every_supported_task) ... WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+ok
+test_installed_cli (test_public.Public.test_installed_cli) ... ok
+test_model_mutation (test_public.Public.test_model_mutation) ... ok
+test_noclobber (test_public.Public.test_noclobber) ... ok
+test_pure_resume_child (test_public.Public.test_pure_resume_child) ... ok
+test_recorded_action_copy (test_public.Public.test_recorded_action_copy) ... ok
+test_reward_config (test_public.Public.test_reward_config) ... ok
+test_rng_continuation (test_public.Public.test_rng_continuation) ... ok
+test_unsupported (test_public.Public.test_unsupported) ... ok
+test_bad_inputs (test_sync.SyncTests.test_bad_inputs) ... ok
+test_cli (test_sync.SyncTests.test_cli) ... ok
+test_corruption (test_sync.SyncTests.test_corruption) ... ok
+test_interrupted_step_cannot_save (test_sync.SyncTests.test_interrupted_step_cannot_save) ... ok
+test_multi_restart (test_sync.SyncTests.test_multi_restart) ... ok
+test_native_anchor_and_next_reward (test_sync.SyncTests.test_native_anchor_and_next_reward) ... WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+WARNING: compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+
+ok
+test_no_external_draw (test_sync.SyncTests.test_no_external_draw) ... ok
+test_prevalidate_before_step (test_sync.SyncTests.test_prevalidate_before_step) ... ok
+test_reject_unsupported (test_sync.SyncTests.test_reject_unsupported) ... ok
+test_require_schema (test_sync.SyncTests.test_require_schema) ... ok
+test_zero_and_rng (test_sync.SyncTests.test_zero_and_rng) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 1.868s
+
+OK

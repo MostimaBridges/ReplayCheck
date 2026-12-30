@@ -1,0 +1,67 @@
+[
+  {
+    "lane": 0,
+    "fault": "damaged bytes",
+    "error": "lane 0: checksum mismatch"
+  },
+  {
+    "lane": 0,
+    "fault": "lost pending",
+    "error": "lane 0: terminal or truncation mismatch"
+  },
+  {
+    "lane": 1,
+    "fault": "reset RNG changed",
+    "error": "lane 1: initial mismatch integration"
+  },
+  {
+    "lane": 1,
+    "fault": "wrong episode offset",
+    "error": "lane 1: suffix clock mismatch"
+  },
+  {
+    "lane": 2,
+    "fault": "missing controller RNG",
+    "error": "lane 2: incomplete RNG"
+  },
+  {
+    "lane": 2,
+    "fault": "bad control",
+    "error": "lane 2: invalid array metadata"
+  },
+  {
+    "lane": 2,
+    "fault": "clock disagreement",
+    "error": "lane 2: boundary mismatch elapsed"
+  },
+  {
+    "lane": 3,
+    "fault": "anchor dropped",
+    "error": "lane 3: suffix clock mismatch"
+  },
+  {
+    "lane": 3,
+    "fault": "wrong anchor state",
+    "error": "lane 3: anchor mismatch integration"
+  },
+  {
+    "lane": 3,
+    "fault": "missing derived evidence",
+    "error": "lane 3: anchor mismatch xipos"
+  },
+  {
+    "lane": 3,
+    "fault": "bad reward",
+    "error": "lane 3: step 25 mismatch reward"
+  },
+  {
+    "lane": 3,
+    "fault": "wrong model",
+    "error": "lane 3: model or wrapper mismatch"
+  },
+  {
+    "lane": 3,
+    "fault": "wrong lane index",
+    "error": "lane 3: index mismatch"
+  }
+]
