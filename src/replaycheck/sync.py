@@ -346,6 +346,32 @@ class SyncSession(gym.vector.VectorWrapper):
             controller=self.generators[i],
         )
 
+    def _check_rng_independence(self):
+        # Saving separate states for shared bit generators would restore them
+        # as independent streams, changing the next draws after restart.
+        require(
+            type(self.generators) is list and len(self.generators) == self.num_envs,
+            "invalid controller RNG count",
+        )
+        seen = {}
+
+        def remember(label, rng):
+            require(
+                isinstance(rng, np.random.Generator)
+                and type(rng.bit_generator) is np.random.PCG64,
+                label + ": only PCG64 generators supported",
+            )
+            key = id(rng.bit_generator)
+            require(key not in seen, label + ": RNG aliases " + seen.get(key, ""))
+            seen[key] = label
+
+        remember("batch action", self.action_space.np_random)
+        remember("batch observation", self.observation_space.np_random)
+        for i in range(self.num_envs):
+            with lane(i):
+                for name, rng in self._rng(i).items():
+                    remember(f"lane {i} {name}", rng)
+
     def save(self, path, *, policy, trainer):
         require(
             self.ready and self.env.autoreset_mode == MODE, "not ready or wrong mode"
@@ -360,6 +386,7 @@ class SyncSession(gym.vector.VectorWrapper):
             type(trainer) is dict and all(type(k) is str and k for k in trainer),
             "expected named arrays",
         )
+        self._check_rng_independence()
         arrays = {k: pack(v) for k, v in trainer.items()}
         for v in arrays.values():
             decode(v)

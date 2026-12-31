@@ -130,6 +130,42 @@ class SyncTests(unittest.TestCase):
         with self.assertRaises(CheckpointError):
             self.save(w)
 
+    def test_reject_aliased_random_generators_before_save(self):
+        mutations = {
+            "shared controller": lambda w: w.generators.__setitem__(1, w.generators[0]),
+            "shared bit generator": lambda w: w.generators.__setitem__(
+                1, np.random.Generator(w.generators[0].bit_generator)
+            ),
+            "shared batch action": lambda w: w.generators.__setitem__(
+                0, w.action_space.np_random
+            ),
+            "shared lane environment": lambda w: w.generators.__setitem__(
+                0, w.env.envs[0].np_random
+            ),
+            "shared batch spaces": lambda w: setattr(
+                w.observation_space, "_np_random", w.action_space.np_random
+            ),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name=name):
+                w = self.make()
+                mutate(w)
+                with self.assertRaisesRegex(CheckpointError, "RNG aliases"):
+                    self.save(w)
+                self.assertFalse(self.path.exists())
+                self.assertTrue(w.ready)
+
+    def test_equal_states_in_independent_generators_are_supported(self):
+        w = self.make()
+        # Equal initial generator states are legal, shared identity is not.
+        w.generators[1].bit_generator.state = w.generators[0].bit_generator.state
+        self.save(w)
+        r = self.resume()
+        for i, count in enumerate((3, 8)):
+            np.testing.assert_array_equal(
+                w.generators[i].random(count), r.generators[i].random(count)
+            )
+
     def test_no_external_draw(self):
         w = self.make()
         w.env.envs[1].np_random.random()
