@@ -190,6 +190,32 @@ class SyncTests(unittest.TestCase):
         with self.assertRaisesRegex(CheckpointError, "checksum"):
             inspect_sync_checkpoint(self.path)
 
+    def test_policy_locks_after_successful_save_until_reset(self):
+        w = self.make()
+        # A failed first write must leave the session uncommitted.
+        occupied = self.root / "occupied.rc"
+        occupied.write_bytes(b"existing")
+        with self.assertRaises(FileExistsError):
+            w.save(occupied, policy="first-attempt", trainer={})
+        self.assertIsNone(w.policy)
+        self.assertEqual(occupied.read_bytes(), b"existing")
+
+        w.save(self.path, policy="demo", trainer={})
+        self.assertEqual(w.policy, "demo")
+        again = self.root / "again.rc"
+        w.save(again, policy="demo", trainer={})
+        rejected = self.root / "relabelled.rc"
+        with self.assertRaisesRegex(CheckpointError, "policy"):
+            w.save(rejected, policy="different", trainer={})
+        self.assertFalse(rejected.exists())
+        self.assertEqual(inspect_sync_checkpoint(self.path)["policy"], "demo")
+        self.assertEqual(inspect_sync_checkpoint(again)["policy"], "demo")
+
+        w.reset(seed=[3, 4])
+        self.assertIsNone(w.policy)
+        w.save(rejected, policy="different", trainer={})
+        self.assertEqual(inspect_sync_checkpoint(rejected)["policy"], "different")
+
     def test_require_schema(self):
         w = self.make()
         self.save(w)

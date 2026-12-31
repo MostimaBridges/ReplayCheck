@@ -47,7 +47,7 @@ with SyncSession.open("batch.rc", policy="my-policy-v1",
     )
 ~~~
 
-在训练循环中，s.generators[i] 是第 i 路专用的 NumPy PCG64 生成器。保持各路独立；不要从环境内部随机源额外采样。保存时显式传入扁平的数值数组字典，包括自己的参数、计分和隐状态。由调用方提供 policy 标识，建议绑定脚本及配置摘要。恢复必须提供完整键、dtype 和 shape。CLI 的 --sync 会重建环境并核对保留区间，不知道外部调用者期望的策略和数组规格。失败返回 2。未加参数则沿用 V3 单回合文件的元数据检查。V4 可先执行 `replaycheck --inspect-sync batch.rc`（或调用 `inspect_sync_checkpoint(path)`），只查看元数据和校验和，包括 runtime_match、任务、路数、步数、时间上限和训练状态键。即使运行时版本不同也能显示其差异；这不构造环境、不执行回放，也不代表物理状态或训练状态已通过校验。
+在训练循环中，s.generators[i] 是第 i 路专用的 NumPy PCG64 生成器。保持各路独立；不要从环境内部随机源额外采样。保存时显式传入扁平的数值数组字典，包括自己的参数、计分和隐状态。由调用方提供 policy 标识，建议绑定脚本及配置摘要。 首次保存成功后锁定该标识，直到显式 reset 开始新会话；保存失败不会锁定。恢复必须提供完整键、dtype 和 shape。CLI 的 --sync 会重建环境并核对保留区间，不知道外部调用者期望的策略和数组规格。失败返回 2。未加参数则沿用 V3 单回合文件的元数据检查。V4 可先执行 `replaycheck --inspect-sync batch.rc`（或调用 `inspect_sync_checkpoint(path)`），只查看元数据和校验和，包括 runtime_match、任务、路数、步数、时间上限和训练状态键。即使运行时版本不同也能显示其差异；这不构造环境、不执行回放，也不代表物理状态或训练状态已通过校验。
 
 ## 支持范围
 

@@ -400,6 +400,9 @@ class SyncSession(gym.vector.VectorWrapper):
                     )
                 )
         persist(path, seal(header, parts))
+        # Lock only after atomic persistence: a failed first write must not
+        # change the identity of an otherwise usable live session.
+        self.policy = policy
 
     def _recover(self, i, d):
         v = self.env
