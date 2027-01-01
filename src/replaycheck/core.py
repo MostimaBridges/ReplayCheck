@@ -257,7 +257,43 @@ def read(path):
 
 
 def inspect_checkpoint(path):
+    """Check envelope and displayed metadata, without replay or array decoding."""
     b = read(path)
+    r = b["runtime"]
+    require(
+        type(r) is dict
+        and set(r) == {"python", "machine", "system", "endian", "gym", "numpy", "mujoco"}
+        and all(type(v) is str for v in r.values()),
+        "invalid runtime metadata",
+    )
+    require(type(b["seed"]) is int and b["seed"] >= 0, "invalid seed metadata")
+    require(type(b["policy"]) is str and b["policy"].strip(), "invalid policy metadata")
+    steps = b["steps"]
+    require(
+        type(steps) is list and steps and all(type(step) is dict for step in steps),
+        "invalid steps metadata",
+    )
+    cfg = b["config"]
+    require(
+        type(cfg) is dict
+        and type(cfg.get("task")) is str
+        and cfg["task"] in TASKS
+        and type(cfg.get("limit")) is int
+        and len(steps) < cfg["limit"],
+        "invalid configuration metadata",
+    )
+    trainer = b["trainer"]
+    require(
+        type(trainer) is dict and trainer and all(type(k) is str and k for k in trainer),
+        "invalid trainer metadata",
+    )
+    end = b["boundary"]
+    require(
+        type(end) is dict
+        and type(end.get("elapsed")) is int
+        and end["elapsed"] == len(steps),
+        "invalid elapsed metadata",
+    )
     return dict(
         schema=b["schema"],
         runtime=b["runtime"],

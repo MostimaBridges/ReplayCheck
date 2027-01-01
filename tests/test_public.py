@@ -7,7 +7,7 @@ import json
 import gymnasium as gym
 import numpy as np
 from replaycheck import Recorder, restore, inspect_checkpoint, CheckpointError
-from replaycheck.core import TASKS, read_json, pack, unpack
+from replaycheck.core import TASKS, read_json, pack, unpack, envelope
 from unittest.mock import patch
 
 SPEC = {"w": ("float64", (2,))}
@@ -165,6 +165,44 @@ class Public(unittest.TestCase):
             self.path.write_bytes(blob)
             with self.subTest(blob=blob[:60]), self.assertRaises(CheckpointError):
                 inspect_checkpoint(self.path)
+        self.path.write_bytes(original)
+        self.assertEqual(inspect_checkpoint(self.path)["steps"], 2)
+
+    def test_inspect_rejects_checksummed_malformed_metadata(self):
+        self.fixture()
+        original = self.path.read_bytes()
+        body = json.loads(original)["body"]
+        corruptions = [
+            ("steps", "xx"),
+            ("steps", [None, None]),
+            ("steps", []),
+            ("trainer", "w"),
+            ("trainer", {}),
+            ("trainer", {"": body["trainer"]["w"]}),
+            ("seed", True),
+            ("seed", -1),
+            ("policy", []),
+            ("policy", " "),
+            ("runtime", []),
+            ("runtime", dict(body["runtime"], gym=None)),
+            ("config", "Swimmer-v5"),
+            ("config", dict(body["config"], limit=True)),
+            ("config", dict(body["config"], limit=2)),
+            ("boundary", dict(body["boundary"], elapsed=True)),
+            ("boundary", dict(body["boundary"], elapsed=1)),
+            ("boundary", []),
+        ]
+        for key, value in corruptions:
+            with self.subTest(key=key, value=value):
+                self.path.write_bytes(envelope(dict(body, **{key: value})))
+                with self.assertRaises(CheckpointError):
+                    inspect_checkpoint(self.path)
+        exe = Path(sys.executable).with_name("replaycheck")
+        self.path.write_bytes(envelope(dict(body, steps="xx")))
+        result = subprocess.run([exe, self.path], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("invalid steps metadata", result.stderr)
+        self.assertEqual(result.stdout, "")
         self.path.write_bytes(original)
         self.assertEqual(inspect_checkpoint(self.path)["steps"], 2)
 
